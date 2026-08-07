@@ -27,6 +27,8 @@ public partial class BudgetContext : DbContext
 
     public virtual DbSet<PlaidItem> PlaidItems { get; set; }
 
+    public virtual DbSet<PlaidItemError> PlaidItemErrors { get; set; }
+
     public virtual DbSet<PlaidSyncCursor> PlaidSyncCursors { get; set; }
 
     public virtual DbSet<RecurringExpense> RecurringExpenses { get; set; }
@@ -151,6 +153,30 @@ public partial class BudgetContext : DbContext
             entity.HasOne(d => d.User).WithMany(p => p.PlaidItems)
                 .HasForeignKey(d => d.UserId)
                 .HasConstraintName("FK_PlaidItem_User");
+        });
+
+        modelBuilder.Entity<PlaidItemError>(entity =>
+        {
+            entity.HasKey(e => e.PlaidItemErrorId).HasName("PK__PlaidIte__B32124BC344D1D43");
+
+            entity.ToTable("PlaidItemError");
+
+            entity.HasIndex(e => e.PlaidItemId, "UQ_PlaidItemError_PlaidItemId").IsUnique();
+
+            entity.Property(e => e.ErrorCode).HasMaxLength(100);
+            entity.Property(e => e.ErrorMessage).HasMaxLength(1000);
+            entity.Property(e => e.FirstOccurredAt).HasDefaultValueSql("(sysutcdatetime())");
+            entity.Property(e => e.LastOccurredAt).HasDefaultValueSql("(sysutcdatetime())");
+
+            entity.HasOne(d => d.PlaidItem).WithOne(p => p.PlaidItemError)
+                .HasForeignKey<PlaidItemError>(d => d.PlaidItemId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_PlaidItemError_PlaidItem");
+
+            entity.HasOne(d => d.User).WithMany(p => p.PlaidItemErrors)
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_PlaidItemError_User");
         });
 
         modelBuilder.Entity<PlaidSyncCursor>(entity =>

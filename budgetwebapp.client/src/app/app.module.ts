@@ -33,6 +33,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { AddLookupDialogComponent } from './components/add-lookup-dialog/add-lookup-dialog.component';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { AccountDashboardComponent } from './components/account-dashboard/account-dashboard.component';
+import { PlaidSyncErrorDialogComponent } from './components/plaid-sync-error-dialog/plaid-sync-error-dialog.component';
 
 @NgModule({ declarations: [
         AppComponent,
@@ -46,6 +47,7 @@ import { AccountDashboardComponent } from './components/account-dashboard/accoun
         TransactionDetailsComponent,
         AddLookupDialogComponent,
         AccountDashboardComponent,
+        PlaidSyncErrorDialogComponent,
     ],
     bootstrap: [AppComponent], imports: [BrowserModule,
         NgChartsModule,

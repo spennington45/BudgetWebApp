@@ -108,6 +108,13 @@ export interface GooglePayload {
   iat: number;
   exp: number;
 }
+export interface PlaidItemError {
+  plaidItemId: number;
+  institutionName: string;
+  errorCode: string;
+  errorMessage?: string | null;
+  reconnected?: boolean;
+}
 
 export const MY_FORMATS = {
   parse: { dateInput: 'MM/YYYY' },

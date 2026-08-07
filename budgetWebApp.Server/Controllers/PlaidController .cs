@@ -100,5 +100,41 @@ namespace budgetWebApp.Server.Controllers
 
             return Ok(accounts);
         }
+
+        [HttpGet("errors/{userId}")]
+        public async Task<IActionResult> GetPlaidErrors(long userId)
+        {
+            var errors = await _plaidRepository.GetPlaidItemErrorsByUserId(userId);
+
+            var ownershipResult = ValidateOwnership(userId);
+            if (ownershipResult != null)
+                return ownershipResult;
+
+            return Ok(errors);
+        }
+
+        [HttpGet("updateLinkToken/{plaidItemId}")]
+        public async Task<IActionResult> GetUpdateLinkToken(long plaidItemId)
+        {
+            var token = await _plaidRepository.CreateUpdateLinkTokenAsync(plaidItemId);
+
+            if (token == null)
+                return BadRequest();
+
+            return Ok(new { linkToken = token });
+        }
+
+        [HttpDelete("itemError/{plaidItemId}")]
+        public async Task<IActionResult> ClearPlaidItemError(long plaidItemId)
+        {
+            var item = await _plaidRepository.GetPladItemByItemId(plaidItemId);
+
+            var ownershipResult = ValidateOwnership(item.UserId);
+            if (ownershipResult != null)
+                return ownershipResult;
+
+            await _plaidRepository.ClearPlaidItemErrorAsync(plaidItemId);
+            return NoContent();
+        }
     }
 }

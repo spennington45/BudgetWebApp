@@ -1,0 +1,61 @@
+<h2 mat-dialog-title>
+    Plaid Sync Issues Detected
+</h2>
+
+<mat-dialog-content>
+    <p>
+        One or more connected financial institutions require your attention.
+    </p>
+
+    <p>
+        Plaid was unable to synchronize account information for the institutions listed below.
+    </p>
+
+    <p>
+        This is typically caused by:
+    </p>
+
+    <ul>
+        <li>Password changes</li>
+        <li>Multi-factor authentication requirements</li>
+        <li>Institution security updates</li>
+        <li>Expired consent authorization</li>
+    </ul>
+
+    <p>
+        To resume account synchronization, you will need to reconnect the affected institution(s).
+    </p>
+
+    <div class="error-list">
+        <div class="error-item" *ngFor="let error of data">
+            <div class="institution-name">
+                {{ error.institutionName }}
+            </div>
+            <div>
+                Error Code: {{ error.errorCode }}
+            </div>
+            <div>
+                {{ error.errorMessage }}
+            </div>
+            @if (canReconnect(error)) {
+                <button mat-raised-button color="primary" [disabled]="error.reconnected" (click)="reconnect(error)">
+                    {{ error.reconnected ? 'Reconnected' : 'Reconnect Account' }}
+                </button>
+            }
+
+            @if (error.reconnected) {
+            <div class="success-message">
+                ✅ Account Successfully Reconnected
+            </div>
+            }
+        </div>
+
+    </div>
+
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button mat-raised-button color="primary" (click)="acknowledge()">
+        OK
+    </button>
+</mat-dialog-actions>

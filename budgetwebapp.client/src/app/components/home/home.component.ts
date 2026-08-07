@@ -12,6 +12,7 @@ import { MatTableDataSource } from '@angular/material/table';
 import {
   ApexTitleSubtitle, ApexAxisChartSeries, ApexChart, ApexDataLabels, ApexLegend, ApexNonAxisChartSeries, ApexStroke, ApexXAxis, ApexYAxis, ApexTooltip
 } from 'ng-apexcharts';
+import { PlaidSyncErrorDialogComponent } from '../plaid-sync-error-dialog/plaid-sync-error-dialog.component';
 
 @Component({
   selector: 'app-home',
@@ -161,6 +162,8 @@ export class HomeComponent implements OnInit {
     align: 'center'
   };
 
+  private plaidErrorsChecked = false;
+
   constructor(
     private cdr: ChangeDetectorRef,
     private router: Router,
@@ -174,8 +177,11 @@ export class HomeComponent implements OnInit {
   ngOnInit() {
     this.authService.currentUser$.subscribe((user: User | null) => {
       this.currentUser = user;
-
       if (user) {
+        if (!this.plaidErrorsChecked) {
+          this.plaidErrorsChecked = true;
+          this.checkForPlaidErrors(user.userId);
+        }
         this.getBudgetByUserId();
       } else {
         this.loading = false;
@@ -494,5 +500,34 @@ export class HomeComponent implements OnInit {
 
   navigateToAccountDashboard() {
     this.router.navigate(['/account-dashboard']);
+  }
+
+  private checkForPlaidErrors(userId: number): void {
+
+    this.plaidService
+      .getPlaidErrors(userId)
+      .subscribe(errors => {
+
+        if (errors.length === 0) {
+          return;
+        }
+
+        const dialogRef = this.dialog.open(
+          PlaidSyncErrorDialogComponent,
+          {
+            data: errors,
+            disableClose: true,
+            width: '650px'
+          });
+
+        dialogRef.afterClosed().subscribe(result => {
+
+          console.log("Closed dialog result: ", result)
+          if (result) {
+            this.checkForPlaidErrors(userId);
+          }
+
+        });
+      });
   }
 }

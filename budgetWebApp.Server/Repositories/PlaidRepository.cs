@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using budgetWebApp.Server.Helpers;
 using budgetWebApp.Server.Interfaces;
 using budgetWebApp.Server.Models;
 using budgetWebApp.Server.Models.DTOs;
@@ -8,6 +9,8 @@ using Going.Plaid.Accounts;
 using Going.Plaid.Entity;
 using Going.Plaid.Transactions;
 using Microsoft.EntityFrameworkCore;
+using System.Text;
+using System.Text.Json;
 
 namespace budgetWebApp.Server.Repositories
 {
@@ -19,8 +22,9 @@ namespace budgetWebApp.Server.Repositories
         private readonly IBudgetRepository _budgetRepository;
         private readonly PlaidClient _plaid;
         private readonly ILogger<PlaidRepository> _logger;
+        private readonly HttpClient _httpClient;
 
-        public PlaidRepository(BudgetContext context, IMapper mapper, PlaidAuthService plaidAuthService, IBudgetRepository budgetRepository, PlaidClient plaidClient, ILogger<PlaidRepository> logger)
+        public PlaidRepository(BudgetContext context, IMapper mapper, PlaidAuthService plaidAuthService, IBudgetRepository budgetRepository, PlaidClient plaidClient, ILogger<PlaidRepository> logger, HttpClient httpClient)
         {
             _context = context;
             _mapper = mapper;
@@ -28,6 +32,7 @@ namespace budgetWebApp.Server.Repositories
             _budgetRepository = budgetRepository;
             _plaid = plaidClient;
             _logger = logger;
+            _httpClient = httpClient;
         }
 
         public async Task<PlaidAccount> AddPlaidAccountAsync(PlaidAccount accounts)
@@ -139,6 +144,33 @@ namespace budgetWebApp.Server.Repositories
             while (hasMore)
             {
                 var response = await _plaid.TransactionsSyncAsync(request);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    await UpsertPlaidItemErrorAsync(
+                        item,
+                        response.Error?.ErrorCode ?? "UNKNOWN",
+                        response.Error?.ErrorMessage);
+
+                    _logger.LogError(
+                        "Plaid sync failed. Item={ItemId} ErrorCode={ErrorCode}",
+                        item.PlaidItemId,
+                        response.Error?.ErrorCode);
+
+                    break;
+                }
+
+                await ClearPlaidItemErrorAsync(item.PlaidItemId);
+
+                _logger.LogInformation(
+                    $"Transactions Added {response.Added?.Count() ?? 0}");
+
+                _logger.LogInformation(
+                    $"Transactions Modified {response.Modified?.Count() ?? 0}");
+
+                _logger.LogInformation(
+                    $"Transactions Removed {response.Removed?.Count() ?? 0}");
+
                 _logger.LogInformation($"Transactions Added {response.Added.Count()}");
                 _logger.LogInformation($"Transactions Modified {response.Modified.Count()}");
                 _logger.LogInformation($"Transactions Removed {response.Removed.Count()}");
@@ -400,6 +432,131 @@ namespace budgetWebApp.Server.Repositories
             }
 
             await _context.SaveChangesAsync();
+        }
+
+        private async Task UpsertPlaidItemErrorAsync(PlaidItem item, string errorCode, string? errorMessage)
+        {
+            var existing = await _context.PlaidItemErrors
+                .FirstOrDefaultAsync(x =>
+                    x.PlaidItemId == item.PlaidItemId);
+
+            if (existing == null)
+            {
+                _context.PlaidItemErrors.Add(
+                    new PlaidItemError
+                    {
+                        PlaidItemId = item.PlaidItemId,
+                        UserId = item.UserId,
+                        ErrorCode = errorCode,
+                        ErrorMessage = errorMessage,
+                        FirstOccurredAt = DateTime.UtcNow,
+                        LastOccurredAt = DateTime.UtcNow
+                    });
+            }
+            else
+            {
+                existing.ErrorCode = errorCode;
+                existing.ErrorMessage = errorMessage;
+                existing.LastOccurredAt = DateTime.UtcNow;
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task ClearPlaidItemErrorAsync(long plaidItemId)
+        {
+            var existing = await _context.PlaidItemErrors
+                .FirstOrDefaultAsync(x =>
+                    x.PlaidItemId == plaidItemId);
+
+            if (existing != null)
+            {
+                _context.PlaidItemErrors.Remove(existing);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        public async Task<ICollection<PlaidItemErrorDto>> GetPlaidItemErrorsByUserId(long userId)
+        {
+            return await _context.PlaidItemErrors
+                .Include(x => x.PlaidItem)
+                .Where(x => x.UserId == userId)
+                .Select(x => new PlaidItemErrorDto
+                {
+                    PlaidItemId = x.PlaidItemId,
+                    InstitutionName = x.PlaidItem.InstitutionName,
+                    ErrorCode = x.ErrorCode,
+                    ErrorMessage = x.ErrorMessage
+                })
+                .ToListAsync();
+        }
+
+        public async Task<string> CreateUpdateLinkTokenAsync(long plaidItemId)
+        {
+            var item = await _context.PlaidItems.FirstOrDefaultAsync(x => x.PlaidItemId == plaidItemId);
+
+            if (item == null)
+            {
+                throw new Exception($"Plaid Item {plaidItemId} not found.");
+            }
+
+            var requestBody = new
+            {
+                client_id = PlaidConfig.ClientId,
+                secret = PlaidConfig.SandboxSecret,
+                client_name = "My Budget App",
+                language = "en",
+                country_codes = new[] { "US" },
+
+                user = new
+                {
+                    client_user_id = item.UserId.ToString()
+                },
+
+                access_token = item.AccessToken
+            };
+
+            var json = JsonSerializer.Serialize(requestBody);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _httpClient.PostAsync("https://sandbox.plaid.com/link/token/create", content);
+
+            var responseContent = await response.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(responseContent);
+            _logger.LogInformation(
+                "Link Token Success={Success} Body={Content}",
+                response.IsSuccessStatusCode,
+                responseContent
+            );
+            _logger.LogInformation(
+                "Update Link Response: {Response}",
+                responseContent
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new Exception("Failed creating update link token");
+            }
+
+            _logger.LogDebug(
+                "Creating update token. PlaidItemId={PlaidItemId}, ItemId={ItemId}, UserId={UserId}",
+                item.PlaidItemId,
+                item.ItemId,
+                item.UserId
+            );
+
+            _logger.LogDebug(
+                "AccessToken={AccessToken}",
+                item.AccessToken
+            );
+
+            return doc.RootElement.GetProperty("link_token").GetString();
+        }
+
+        public async Task<PlaidItem> GetPladItemByItemId(long itemId)
+        {
+            return await _context.PlaidItems
+                .Where(c => c.PlaidItemId == itemId)
+                .FirstOrDefaultAsync();
         }
     }
 }

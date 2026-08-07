@@ -194,3 +194,319 @@ BEGIN CATCH
     ROLLBACK TRANSACTION;
     PRINT 'Error occurred: ' + ERROR_MESSAGE();
 END CATCH;
+
+-- Sample credit car transactions from Plaid
+BEGIN TRANSACTION;
+INSERT INTO PlaidAccount
+(
+    PlaidItemId,
+    AccountId,
+    Name,
+    Mask,
+    Type,
+    Subtype,
+    OfficialName,
+    CurrentBalance,
+    AvailableBalance
+)
+VALUES
+(
+    (SELECT MAX(PlaidItemId) FROM PlaidItem),
+    'acct_capital_one_credit_001',
+    'Capital One Quicksilver',
+    '4321',
+    'credit',
+    'credit card',
+    'Capital One Quicksilver Rewards',
+    403.61,
+    4596.39
+);
+INSERT INTO PlaidItem
+(
+    UserId,
+    ItemId,
+    AccessToken,
+    InstitutionName
+)
+VALUES
+(
+    1,
+    'item_test_capital_one_001',
+    'access_test_capital_one_001',
+    'Capital One'
+);
+INSERT INTO BudgetLineItem
+(
+    BudgetId,
+    TransactionId,
+    Date,
+    Value,
+    Name,
+    MerchantName,
+    Pending,
+    CategoryId,
+    PlaidAccountId,
+    UserId,
+    SourceTypeId,
+    IsTransfer
+)
+VALUES
+(
+    1,
+    'cc-june-amazon',
+    '2026-06-05',
+    -125.99,
+    'AMAZON MARKETPLACE',
+    'Amazon',
+    0,
+    1,
+    (SELECT MAX(PlaidAccountId) FROM PlaidAccount),
+    1,
+    1,
+    0
+);
+
+INSERT INTO BudgetLineItem
+(
+    BudgetId,
+    TransactionId,
+    Date,
+    Value,
+    Name,
+    MerchantName,
+    Pending,
+    CategoryId,
+    PlaidAccountId,
+    UserId,
+    SourceTypeId,
+    IsTransfer
+)
+VALUES
+(
+    1,
+    'cc-june-hyvee',
+    '2026-06-12',
+    -84.55,
+    'HY-VEE',
+    'Hy-Vee',
+    0,
+    1,
+    (SELECT MAX(PlaidAccountId) FROM PlaidAccount),
+    1,
+    1,
+    0
+);
+
+INSERT INTO BudgetLineItem
+(
+    BudgetId,
+    TransactionId,
+    Date,
+    Value,
+    Name,
+    MerchantName,
+    Pending,
+    CategoryId,
+    PlaidAccountId,
+    UserId,
+    SourceTypeId,
+    IsTransfer
+)
+VALUES
+(
+    1,
+    'cc-june-netflix',
+    '2026-06-19',
+    -15.99,
+    'NETFLIX',
+    'Netflix',
+    0,
+    1,
+    (SELECT MAX(PlaidAccountId) FROM PlaidAccount),
+    1,
+    1,
+    0
+);
+INSERT INTO BudgetLineItem
+(
+    BudgetId,
+    TransactionId,
+    Date,
+    Value,
+    Name,
+    MerchantName,
+    Pending,
+    CategoryId,
+    PlaidAccountId,
+    UserId,
+    SourceTypeId,
+    IsTransfer
+)
+VALUES
+(
+    1,
+    'cc-june-payment',
+    '2026-06-25',
+    200.00,
+    'CREDIT CARD PAYMENT',
+    'Capital One',
+    0,
+    5,
+    (SELECT MAX(PlaidAccountId) FROM PlaidAccount),
+    1,
+    1,
+    1
+);
+INSERT INTO BudgetLineItem
+(
+    BudgetId,
+    TransactionId,
+    Date,
+    Value,
+    Name,
+    MerchantName,
+    Pending,
+    CategoryId,
+    PlaidAccountId,
+    UserId,
+    SourceTypeId,
+    IsTransfer
+)
+VALUES
+(
+    2,
+    'cc-july-target',
+    '2026-07-03',
+    -42.81,
+    'TARGET',
+    'Target',
+    0,
+    1,
+    (SELECT MAX(PlaidAccountId) FROM PlaidAccount),
+    1,
+    1,
+    0
+);
+
+INSERT INTO BudgetLineItem
+(
+    BudgetId,
+    TransactionId,
+    Date,
+    Value,
+    Name,
+    MerchantName,
+    Pending,
+    CategoryId,
+    PlaidAccountId,
+    UserId,
+    SourceTypeId,
+    IsTransfer
+)
+VALUES
+(
+    2,
+    'cc-july-shell',
+    '2026-07-08',
+    -51.74,
+    'SHELL',
+    'Shell',
+    0,
+    1,
+    (SELECT MAX(PlaidAccountId) FROM PlaidAccount),
+    1,
+    1,
+    0
+);
+
+INSERT INTO BudgetLineItem
+(
+    BudgetId,
+    TransactionId,
+    Date,
+    Value,
+    Name,
+    MerchantName,
+    Pending,
+    CategoryId,
+    PlaidAccountId,
+    UserId,
+    SourceTypeId,
+    IsTransfer
+)
+VALUES
+(
+    2,
+    'cc-july-coffee',
+    '2026-07-10',
+    -8.34,
+    'STARBUCKS',
+    'Starbucks',
+    0,
+    3,
+    (SELECT MAX(PlaidAccountId) FROM PlaidAccount),
+    1,
+    1,
+    0
+);
+
+INSERT INTO BudgetLineItem
+(
+    BudgetId,
+    TransactionId,
+    Date,
+    Value,
+    Name,
+    MerchantName,
+    Pending,
+    CategoryId,
+    PlaidAccountId,
+    UserId,
+    SourceTypeId,
+    IsTransfer
+)
+VALUES
+(
+    2,
+    'cc-july-fastfood',
+    '2026-07-15',
+    -16.27,
+    'MCDONALDS',
+    'McDonalds',
+    0,
+    2,
+    (SELECT MAX(PlaidAccountId) FROM PlaidAccount),
+    1,
+    1,
+    0
+);INSERT INTO BudgetLineItem
+(
+    BudgetId,
+    TransactionId,
+    Date,
+    Value,
+    Name,
+    MerchantName,
+    Pending,
+    CategoryId,
+    PlaidAccountId,
+    UserId,
+    SourceTypeId,
+    IsTransfer
+)
+VALUES
+(
+    2,
+    'cc-july-payment',
+    '2026-07-20',
+    250.00,
+    'CREDIT CARD PAYMENT',
+    'Capital One',
+    0,
+    5,
+    (SELECT MAX(PlaidAccountId) FROM PlaidAccount),
+    1,
+    1,
+    1
+);
+commit;

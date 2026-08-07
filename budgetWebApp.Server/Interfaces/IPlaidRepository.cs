@@ -20,5 +20,13 @@ namespace budgetWebApp.Server.Interfaces
         Task<PlaidItem> GetPlaidItemByItemId(string itemId);
 
         Task<ICollection<PlaidAccount>> GetPlaidAccountsByUserId(long userId);
+
+        Task<ICollection<PlaidItemErrorDto>> GetPlaidItemErrorsByUserId(long userId);
+
+        Task<string> CreateUpdateLinkTokenAsync(long plaidItemId);
+
+        Task ClearPlaidItemErrorAsync(long plaidItemId);
+
+        Task<PlaidItem> GetPladItemByItemId(long itemId);
     }
 }

@@ -21,6 +21,8 @@ public partial class User
 
     public virtual ICollection<Budget> Budgets { get; set; } = new List<Budget>();
 
+    public virtual ICollection<PlaidItemError> PlaidItemErrors { get; set; } = new List<PlaidItemError>();
+
     public virtual ICollection<PlaidItem> PlaidItems { get; set; } = new List<PlaidItem>();
 
     public virtual ICollection<RecurringExpense> RecurringExpenses { get; set; } = new List<RecurringExpense>();

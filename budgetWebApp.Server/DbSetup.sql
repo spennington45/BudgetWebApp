@@ -1,5 +1,6 @@
 BEGIN TRANSACTION
 
+DROP TABLE IF EXISTS PlaidItemError;
 DROP TABLE IF EXISTS PlaidSyncCursor;
 DROP TABLE IF EXISTS BudgetLineItem;
 DROP TABLE IF EXISTS PlaidAccount;
@@ -149,5 +150,31 @@ CREATE TABLE PlaidSyncCursor (
     CONSTRAINT FK_PlaidSyncCursor_PlaidItem FOREIGN KEY (PlaidItemId)
         REFERENCES PlaidItem(PlaidItemId)
         ON DELETE NO ACTION
+);
+
+CREATE TABLE PlaidItemError (
+    PlaidItemErrorId BIGINT IDENTITY(1,1) PRIMARY KEY,
+
+    PlaidItemId BIGINT NOT NULL,
+    UserId BIGINT NOT NULL,
+
+    ErrorCode NVARCHAR(100) NOT NULL,
+    ErrorMessage NVARCHAR(1000) NULL,
+
+    FirstOccurredAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    LastOccurredAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+
+    CONSTRAINT FK_PlaidItemError_PlaidItem
+        FOREIGN KEY (PlaidItemId)
+        REFERENCES PlaidItem(PlaidItemId)
+        ON DELETE NO ACTION,
+
+    CONSTRAINT FK_PlaidItemError_User
+        FOREIGN KEY (UserId)
+        REFERENCES [User](UserId)
+        ON DELETE NO ACTION,
+
+    CONSTRAINT UQ_PlaidItemError_PlaidItemId
+        UNIQUE (PlaidItemId)
 );
 COMMIT
