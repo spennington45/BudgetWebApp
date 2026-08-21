@@ -12,4 +12,6 @@ public partial class Category
     public virtual ICollection<BudgetLineItem> BudgetLineItems { get; set; } = new List<BudgetLineItem>();
 
     public virtual ICollection<RecurringExpense> RecurringExpenses { get; set; } = new List<RecurringExpense>();
+
+    public virtual ICollection<TransactionRule> TransactionRules { get; set; } = new List<TransactionRule>();
 }

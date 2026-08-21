@@ -1,0 +1,87 @@
+<div class="rules-container">
+    <div class="header-row">
+        <h2>
+            Transaction Rules
+        </h2>
+        <button mat-raised-button color="primary" (click)="addRule()">
+            Add Rule
+        </button>
+    </div>
+
+    <mat-form-field appearance="outline" class="search-field">
+        <mat-label>
+            Search Rules
+        </mat-label>
+        <input matInput [(ngModel)]="searchText" (keyup)="applyFilter()">
+    </mat-form-field>
+
+    <div *ngIf="loading" class="loading-container">
+        <mat-spinner></mat-spinner>
+    </div>
+
+    <table *ngIf="!loading" mat-table [dataSource]="filteredRules" class="mat-elevation-z2">
+        <ng-container matColumnDef="merchant">
+            <th mat-header-cell *matHeaderCellDef>
+                Merchant Match
+            </th>
+            <td mat-cell *matCellDef="let rule">
+                {{ rule.matchValue }}
+            </td>
+        </ng-container>
+        <ng-container matColumnDef="matchType">
+            <th mat-header-cell *matHeaderCellDef>
+                Match Type
+            </th>
+            <td mat-cell *matCellDef="let rule">
+                {{ rule.matchType }}
+            </td>
+        </ng-container>
+        <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef>
+                Category Id
+            </th>
+            <td mat-cell *matCellDef="let rule">
+                {{ rule.categoryId }}
+            </td>
+        </ng-container>
+        <ng-container matColumnDef="enabled">
+            <th mat-header-cell *matHeaderCellDef>
+                Enabled
+            </th>
+            <td mat-cell *matCellDef="let rule">
+                <mat-slide-toggle [(ngModel)]="rule.isEnabled" (change)="toggleEnabled(rule)">
+                </mat-slide-toggle>
+            </td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>
+                Actions
+            </th>
+            <td mat-cell *matCellDef="let rule">
+                <button mat-button color="primary" (click)="editRule(rule)">
+                    Edit
+                </button>
+                <button mat-button color="warn" (click)="deleteRule(rule)">
+                    Delete
+                </button>
+            </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="[
+        'merchant',
+        'matchType',
+        'category',
+        'enabled',
+        'actions'
+      ]">
+        </tr>
+        <tr mat-row *matRowDef="let row;
+      columns: [
+        'merchant',
+        'matchType',
+        'category',
+        'enabled',
+        'actions'
+      ]">
+        </tr>
+    </table>
+</div>

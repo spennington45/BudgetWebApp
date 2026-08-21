@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { environment as env } from '../../environments/environment';
 import { PlaidAccount, PlaidItemError } from '../models';
 
@@ -70,5 +70,15 @@ export class PlaidService {
 
   clearItemError(plaidItemId: number) {
     return this.http.delete(`${env.BASE_URL}/Plaid/itemError/${plaidItemId}`);
+  }
+
+  private plaidReconnectCompleted =
+    new Subject<void>();
+
+  plaidReconnectCompleted$ =
+    this.plaidReconnectCompleted.asObservable();
+
+  notifyPlaidReconnectCompleted(): void {
+    this.plaidReconnectCompleted.next();
   }
 }

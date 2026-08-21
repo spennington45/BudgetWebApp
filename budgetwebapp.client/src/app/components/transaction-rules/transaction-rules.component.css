@@ -1,0 +1,37 @@
+.rules-container {
+    padding: 24px;
+}
+
+.header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.search-field {
+    width: 350px;
+    margin-bottom: 20px;
+}
+
+.loading-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+}
+
+table {
+    width: 100%;
+}
+
+.mat-column-actions {
+    width: 175px;
+}
+
+.mat-column-enabled {
+    width: 100px;
+}
+
+button + button {
+    margin-left: 8px;
+}

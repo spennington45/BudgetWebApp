@@ -11,6 +11,7 @@ DROP TABLE IF EXISTS Budget;
 DROP TABLE IF EXISTS SourceType;
 DROP TABLE IF EXISTS Category;
 DROP TABLE IF EXISTS [User];
+DROP TABLE IF EXISTS TransactionRule;
 
 CREATE TABLE [User] (
     UserId BIGINT IDENTITY(1,1) PRIMARY KEY,
@@ -176,5 +177,25 @@ CREATE TABLE PlaidItemError (
 
     CONSTRAINT UQ_PlaidItemError_PlaidItemId
         UNIQUE (PlaidItemId)
+);
+
+CREATE TABLE TransactionRule (
+    TransactionRuleId BIGINT IDENTITY PRIMARY KEY,
+    UserId BIGINT NOT NULL,
+    MatchType NVARCHAR(50) NOT NULL,
+    MatchValue NVARCHAR(200) NOT NULL,
+    CategoryId BIGINT NOT NULL,
+    IsEnabled BIT NOT NULL DEFAULT 1,
+    CreatedDate DATETIME2 NOT NULL DEFAULT GETUTCDATE()
+
+    CONSTRAINT FK_TransactionRule_User
+      FOREIGN KEY (UserId)
+      REFERENCES [User](UserId)
+      ON DELETE NO ACTION,
+
+    CONSTRAINT FK_TransactionRule_Category
+      FOREIGN KEY (CategoryId)
+      REFERENCES Category(CategoryId)
+      ON DELETE NO ACTION,
 );
 COMMIT

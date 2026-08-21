@@ -115,7 +115,14 @@ export interface PlaidItemError {
   errorMessage?: string | null;
   reconnected?: boolean;
 }
-
+export interface TransactionRule {
+  transactionRuleId: number;
+  userId: number;
+  matchType: string;
+  matchValue: string;
+  categoryId: number;
+  isEnabled: boolean;
+}
 export const MY_FORMATS = {
   parse: { dateInput: 'MM/YYYY' },
   display: {

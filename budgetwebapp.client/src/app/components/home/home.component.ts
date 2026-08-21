@@ -186,6 +186,14 @@ export class HomeComponent implements OnInit {
       } else {
         this.loading = false;
       }
+      this.plaidService.plaidReconnectCompleted$
+        .subscribe(() => {
+
+          this.checkForPlaidErrors(
+            this.currentUser!.userId
+          );
+
+        });
     });
   }
 
@@ -512,22 +520,13 @@ export class HomeComponent implements OnInit {
           return;
         }
 
-        const dialogRef = this.dialog.open(
+        this.dialog.open(
           PlaidSyncErrorDialogComponent,
           {
             data: errors,
             disableClose: true,
             width: '650px'
           });
-
-        dialogRef.afterClosed().subscribe(result => {
-
-          console.log("Closed dialog result: ", result)
-          if (result) {
-            this.checkForPlaidErrors(userId);
-          }
-
-        });
       });
   }
 }

@@ -30,6 +30,7 @@
 
     .user-name {
       margin-right: 10px;
+      margin-left: 10px;
     }
 
     button {
@@ -37,6 +38,7 @@
     }
   }
 }
+
 .app-title-link {
   color: white;
   text-decoration: none;

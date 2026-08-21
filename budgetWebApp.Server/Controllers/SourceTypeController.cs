@@ -59,7 +59,7 @@ namespace budgetWebApp.Server.Controllers
         [HttpPost("AddSourceType")]
         [ProducesResponseType(typeof(SourceType), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<SourceType>> AddSourceType([FromBody] SourceTypeDto sourceType)
+        public async Task<ActionResult<SourceType>> AddSourceType([FromBody] TransactionRuleMapperDti sourceType)
         {
             if (sourceType == null || string.IsNullOrWhiteSpace(sourceType.SourceName))
             {
@@ -82,7 +82,7 @@ namespace budgetWebApp.Server.Controllers
         [ProducesResponseType(typeof(SourceType), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<SourceType>> UpdateSourceType([FromBody] SourceTypeDto sourceType)
+        public async Task<ActionResult<SourceType>> UpdateSourceType([FromBody] TransactionRuleMapperDti sourceType)
         {
             if (sourceType == null || sourceType.SourceTypeId <= 0)
             {

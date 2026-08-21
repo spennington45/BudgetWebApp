@@ -1,6 +1,6 @@
 ﻿namespace budgetWebApp.Server.Models.DTOs
 {
-    public class SourceTypeDto
+    public class TransactionRuleMapperDti
     {
         public long SourceTypeId { get; set; }
 

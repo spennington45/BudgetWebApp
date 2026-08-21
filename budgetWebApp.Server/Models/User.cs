@@ -26,4 +26,6 @@ public partial class User
     public virtual ICollection<PlaidItem> PlaidItems { get; set; } = new List<PlaidItem>();
 
     public virtual ICollection<RecurringExpense> RecurringExpenses { get; set; } = new List<RecurringExpense>();
+
+    public virtual ICollection<TransactionRule> TransactionRules { get; set; } = new List<TransactionRule>();
 }

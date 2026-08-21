@@ -23,8 +23,9 @@ namespace budgetWebApp.Server.Repositories
         private readonly PlaidClient _plaid;
         private readonly ILogger<PlaidRepository> _logger;
         private readonly HttpClient _httpClient;
+        private readonly ITransactionRuleRepository _transactionRuleRepository;
 
-        public PlaidRepository(BudgetContext context, IMapper mapper, PlaidAuthService plaidAuthService, IBudgetRepository budgetRepository, PlaidClient plaidClient, ILogger<PlaidRepository> logger, HttpClient httpClient)
+        public PlaidRepository(BudgetContext context, IMapper mapper, PlaidAuthService plaidAuthService, IBudgetRepository budgetRepository, PlaidClient plaidClient, ILogger<PlaidRepository> logger, HttpClient httpClient, ITransactionRuleRepository transactionRuleRepository)
         {
             _context = context;
             _mapper = mapper;
@@ -33,6 +34,7 @@ namespace budgetWebApp.Server.Repositories
             _plaid = plaidClient;
             _logger = logger;
             _httpClient = httpClient;
+            _transactionRuleRepository = transactionRuleRepository;
         }
 
         public async Task<PlaidAccount> AddPlaidAccountAsync(PlaidAccount accounts)
@@ -246,7 +248,7 @@ namespace budgetWebApp.Server.Repositories
                     Name = txn.Name,
                     MerchantName = txn.MerchantName,
                     Pending = (bool)txn.Pending,
-                    CategoryId = MapPlaidCategory((IList<string>?)txn.Category),
+                    CategoryId = MapPlaidCategory((IList<string>?)txn.Category, txn.MerchantName, item.UserId),
                     PlaidAccountId = account.PlaidAccountId,
                     UserId = item.UserId,
                     SourceTypeId = plaidSourceTypeId,
@@ -265,7 +267,7 @@ namespace budgetWebApp.Server.Repositories
                 existing.Date = (DateOnly)txn.Date;
                 existing.MerchantName = txn.MerchantName;
                 existing.Name = txn.Name;
-                existing.CategoryId = MapPlaidCategory((IList<string>?)txn.Category);
+                existing.CategoryId = MapPlaidCategory((IList<string>?)txn.Category, txn.MerchantName, item.UserId);
                 existing.UpdatedAt = DateTime.UtcNow;
                 existing.BudgetId = budgetId;
             }
@@ -330,7 +332,7 @@ namespace budgetWebApp.Server.Repositories
             return newBudget.BudgetId;
         }
 
-        private long MapPlaidCategory(IList<string>? plaidCategory)
+        private long MapPlaidCategory(IList<string>? plaidCategory, string merchantName, long userId)
         {
             const string defaultCategoryName = "Uncategorized";
 
@@ -342,6 +344,15 @@ namespace budgetWebApp.Server.Repositories
                 defaultCategory = new Models.Category { CategoryName = defaultCategoryName };
                 _context.Categories.Add(defaultCategory);
                 _context.SaveChanges();
+            }
+
+            var ruleCategory = _transactionRuleRepository.FindMatchingRule(
+                merchantName,
+                userId);
+
+            if (ruleCategory != null)
+            {
+                return ruleCategory.Value;
             }
 
             if (plaidCategory == null || plaidCategory.Count == 0)

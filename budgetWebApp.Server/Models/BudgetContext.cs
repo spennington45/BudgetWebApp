@@ -35,6 +35,8 @@ public partial class BudgetContext : DbContext
 
     public virtual DbSet<SourceType> SourceTypes { get; set; }
 
+    public virtual DbSet<TransactionRule> TransactionRules { get; set; }
+
     public virtual DbSet<User> Users { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -228,6 +230,28 @@ public partial class BudgetContext : DbContext
             entity.ToTable("SourceType");
 
             entity.Property(e => e.SourceName).HasMaxLength(250);
+        });
+
+        modelBuilder.Entity<TransactionRule>(entity =>
+        {
+            entity.HasKey(e => e.TransactionRuleId).HasName("PK__Transact__53FDDA0446E032E4");
+
+            entity.ToTable("TransactionRule");
+
+            entity.Property(e => e.CreatedDate).HasDefaultValueSql("(getutcdate())");
+            entity.Property(e => e.IsEnabled).HasDefaultValue(true);
+            entity.Property(e => e.MatchType).HasMaxLength(50);
+            entity.Property(e => e.MatchValue).HasMaxLength(200);
+
+            entity.HasOne(d => d.Category).WithMany(p => p.TransactionRules)
+                .HasForeignKey(d => d.CategoryId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_TransactionRule_Category");
+
+            entity.HasOne(d => d.User).WithMany(p => p.TransactionRules)
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_TransactionRule_User");
         });
 
         modelBuilder.Entity<User>(entity =>

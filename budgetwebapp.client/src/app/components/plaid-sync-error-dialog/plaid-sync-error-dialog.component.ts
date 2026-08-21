@@ -53,6 +53,7 @@ export class PlaidSyncErrorDialogComponent {
                 next: () => {
                   console.log('Clearing succeeded');
                   this.dialogRef.close(true);
+                  this.plaidService.notifyPlaidReconnectCompleted();
                 },
                 error: err => {
                   console.error(

@@ -7,21 +7,40 @@
       <span class="app-title">
         <a routerLink="/home" class="app-title-link">My Budget App</a>
       </span>
+      <button mat-button [matMenuTriggerFor]="toolsMenu">
+        Tools
+        <mat-icon>
+          arrow_drop_down
+        </mat-icon>
+      </button>
+      <mat-menu #toolsMenu="matMenu">
+        <button mat-menu-item (click)="goToTransactionRules()">
+          <mat-icon>
+            rule
+          </mat-icon>
+          <span>
+            Transaction Rules
+          </span>
+        </button>
+      </mat-menu>
     </div>
     @if (user) {
-      <div class="right-section">
-        <span class="user-name">Welcome, {{ user.name }}</span>
-        @if (user.pictureUrl) {
-          <img [src]="user.pictureUrl" alt="User picture" class="user-picture"/>
-        }
-        <button mat-button (click)="logout()">Logout</button>
-      </div>
+    <div class="right-section">
+      <button mat-icon-button (click)="openPlaidErrors()" matTooltip="Plaid account issues detected">
+        <mat-icon [matBadge]="plaidErrors.length > 0 ? plaidErrors.length : ''" matBadgeColor="warn">warning</mat-icon>
+      </button>
+      <span class="user-name">Welcome, {{ user.name }}</span>
+      @if (user.pictureUrl) {
+      <img [src]="user.pictureUrl" alt="User picture" class="user-picture" />
+      }
+      <button mat-button (click)="logout()">Logout</button>
+    </div>
     }
 
     @if (!user) {
-      <div class="right-section">
-        <button mat-button (click)="login()">Login</button>
-      </div>
+    <div class="right-section">
+      <button mat-button (click)="login()">Login</button>
+    </div>
     }
   </div>
 </header>

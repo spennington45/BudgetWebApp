@@ -31,11 +31,15 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
 import { MatDividerModule } from '@angular/material/divider';
 import { AddLookupDialogComponent } from './components/add-lookup-dialog/add-lookup-dialog.component';
-import { NgApexchartsModule } from 'ng-apexcharts';
+import { TransactionRulesComponent } from './components/transaction-rules/transaction-rules.component';
 import { AccountDashboardComponent } from './components/account-dashboard/account-dashboard.component';
+import { NgApexchartsModule } from 'ng-apexcharts';
 import { PlaidSyncErrorDialogComponent } from './components/plaid-sync-error-dialog/plaid-sync-error-dialog.component';
+import { MatBadgeModule } from '@angular/material/badge';
+import { MatMenuModule } from '@angular/material/menu';
 
-@NgModule({ declarations: [
+@NgModule({
+    declarations: [
         AppComponent,
         HomeComponent,
         BudgetDetailsComponent,
@@ -69,13 +73,17 @@ import { PlaidSyncErrorDialogComponent } from './components/plaid-sync-error-dia
         MatTooltipModule,
         MatProgressSpinnerModule,
         MatDividerModule,
+        MatBadgeModule,
         MatCardModule,
-        NgApexchartsModule], providers: [
-        {
-            provide: HTTP_INTERCEPTORS,
-            useClass: AuthInterceptor,
-            multi: true
-        },
-        provideHttpClient(withXhr(), withInterceptorsFromDi())
-    ] })
+        NgApexchartsModule,
+        MatMenuModule,
+        TransactionRulesComponent], providers: [
+            {
+                provide: HTTP_INTERCEPTORS,
+                useClass: AuthInterceptor,
+                multi: true
+            },
+            provideHttpClient(withXhr(), withInterceptorsFromDi())
+        ]
+})
 export class AppModule { }

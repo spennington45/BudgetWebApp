@@ -8,7 +8,7 @@ namespace budgetWebApp.Server.Mapper
     {
         public SourceTypeMapper()
         {
-            CreateMap<SourceType, SourceTypeDto>().ReverseMap();
+            CreateMap<SourceType, TransactionRuleMapperDti>().ReverseMap();
         }
     }
 }

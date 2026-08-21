@@ -33,6 +33,7 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IBudgetTotalRepository, BudgetTotalRepository>();
 builder.Services.AddScoped<IRecurringExpenseRepository, RecurringExpenseRepository>();
 builder.Services.AddScoped<IPlaidRepository, PlaidRepository>();
+builder.Services.AddScoped<ITransactionRuleRepository, TransactionRuleRepository>();
 builder.Services.AddHttpClient<PlaidAuthService>();
 builder.Services.AddScoped<PlaidService>();
 builder.Services.AddSingleton(new PlaidClient(
