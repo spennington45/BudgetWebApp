@@ -31,12 +31,14 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
 import { MatDividerModule } from '@angular/material/divider';
 import { AddLookupDialogComponent } from './components/add-lookup-dialog/add-lookup-dialog.component';
-import { TransactionRulesComponent } from './components/transaction-rules/transaction-rules.component';
 import { AccountDashboardComponent } from './components/account-dashboard/account-dashboard.component';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { PlaidSyncErrorDialogComponent } from './components/plaid-sync-error-dialog/plaid-sync-error-dialog.component';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatMenuModule } from '@angular/material/menu';
+import { CommonModule } from '@angular/common';
+import { TransactionRulesComponent } from './components/transaction-rules/transaction-rules.component';
+import { AddTransactionRuleDialogComponent } from './components/add-transaction-rule-dialog/add-transaction-rule-dialog.component';
 
 @NgModule({
     declarations: [
@@ -52,6 +54,8 @@ import { MatMenuModule } from '@angular/material/menu';
         AddLookupDialogComponent,
         AccountDashboardComponent,
         PlaidSyncErrorDialogComponent,
+        TransactionRulesComponent,
+        AddTransactionRuleDialogComponent,
     ],
     bootstrap: [AppComponent], imports: [BrowserModule,
         NgChartsModule,
@@ -76,14 +80,18 @@ import { MatMenuModule } from '@angular/material/menu';
         MatBadgeModule,
         MatCardModule,
         NgApexchartsModule,
-        MatMenuModule,
-        TransactionRulesComponent], providers: [
-            {
-                provide: HTTP_INTERCEPTORS,
-                useClass: AuthInterceptor,
-                multi: true
-            },
-            provideHttpClient(withXhr(), withInterceptorsFromDi())
-        ]
+        MatMenuModule, 
+        CommonModule,
+        FormsModule,
+        MatFormFieldModule,
+        MatInputModule
+    ], providers: [
+        {
+            provide: HTTP_INTERCEPTORS,
+            useClass: AuthInterceptor,
+            multi: true
+        },
+        provideHttpClient(withXhr(), withInterceptorsFromDi())
+    ]
 })
 export class AppModule { }

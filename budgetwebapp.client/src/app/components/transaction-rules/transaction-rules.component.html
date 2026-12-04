@@ -18,7 +18,6 @@
     <div *ngIf="loading" class="loading-container">
         <mat-spinner></mat-spinner>
     </div>
-
     <table *ngIf="!loading" mat-table [dataSource]="filteredRules" class="mat-elevation-z2">
         <ng-container matColumnDef="merchant">
             <th mat-header-cell *matHeaderCellDef>
@@ -38,10 +37,10 @@
         </ng-container>
         <ng-container matColumnDef="category">
             <th mat-header-cell *matHeaderCellDef>
-                Category Id
+                Category
             </th>
             <td mat-cell *matCellDef="let rule">
-                {{ rule.categoryId }}
+                {{ getCategoryName(rule.categoryId) }}
             </td>
         </ng-container>
         <ng-container matColumnDef="enabled">

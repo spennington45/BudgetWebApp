@@ -1,24 +1,32 @@
 import { Component, OnInit } from '@angular/core';
 import { TransactionRuleService } from '../../services/transaction-rule.service.service';
 import { AuthService } from '../../services/auth.service';
-import { TransactionRule } from '../../models';
+import { Category, TransactionRule } from '../../models';
+import { MatDialog } from '@angular/material/dialog';
+import { AddTransactionRuleDialogComponent }
+  from '../add-transaction-rule-dialog/add-transaction-rule-dialog.component';
+import { CategoryService } from '../../services/category.service';
 
 @Component({
   selector: 'app-transaction-rules',
+  standalone: false,
   templateUrl: './transaction-rules.component.html',
-  styleUrls: ['./transaction-rules.component.css'],
+  styleUrl: './transaction-rules.component.css',
 })
 export class TransactionRulesComponent implements OnInit {
 
   transactionRules: TransactionRule[] = [];
   filteredRules: TransactionRule[] = [];
+  categories: Category[] = [];
 
   searchText = '';
   loading = false;
 
   constructor(
     private transactionRuleService: TransactionRuleService,
-    private authService: AuthService
+    private authService: AuthService,
+    private dialog: MatDialog,
+    private categoryService: CategoryService
   ) { }
 
   ngOnInit(): void {
@@ -27,7 +35,9 @@ export class TransactionRulesComponent implements OnInit {
         if (!user) {
           return;
         }
+        this.loadCategories();
         this.loadRules(user.userId);
+        this.loading = false;
       });
   }
 
@@ -40,6 +50,10 @@ export class TransactionRulesComponent implements OnInit {
           this.transactionRules = rules;
           this.filteredRules = [...rules];
           this.loading = false;
+
+          console.log(this.loading); // TODO Figure out how to make this update!?
+          this.transactionRules = [...this.transactionRules];
+          console.log(this.transactionRules)
         },
         error: err => {
           console.error(
@@ -96,7 +110,43 @@ export class TransactionRulesComponent implements OnInit {
   }
 
   addRule(): void {
-    console.log('Open Add Rule Dialog');
+    this.authService.currentUser$
+      .subscribe(user => {
+        if (!user) {
+          return;
+        }
+
+        const dialogRef = this.dialog.open(
+          AddTransactionRuleDialogComponent,
+          {
+            width: '500px',
+            data: {
+              userId: user.userId
+            }
+          });
+
+        dialogRef.afterClosed()
+          .subscribe(rule => {
+
+            if (!rule) {
+              return;
+            }
+
+            this.transactionRuleService
+              .addTransactionRule(rule)
+              .subscribe({
+                next: () => {
+                  this.loadRules(user.userId);
+                },
+                error: err => {
+                  console.error(
+                    'Failed creating rule',
+                    err
+                  );
+                }
+              });
+          });
+      });
   }
 
   editRule(rule: TransactionRule): void {
@@ -104,5 +154,30 @@ export class TransactionRulesComponent implements OnInit {
       'Open Edit Rule Dialog',
       rule
     );
+  }
+
+  getCategoryName(categoryId: number): string {
+    const category = this.categories.find(
+      x => x.categoryId === categoryId
+    );
+
+    return category?.categoryName ?? 'Unknown';
+  }
+
+  private loadCategories(): void {
+
+    this.categoryService
+      .getAllCategories()
+      .subscribe({
+        next: categories => {
+          this.categories = categories;
+        },
+        error: err => {
+          console.error(
+            'Failed loading categories',
+            err
+          );
+        }
+      });
   }
 }

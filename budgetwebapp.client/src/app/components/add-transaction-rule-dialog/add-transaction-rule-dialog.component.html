@@ -1,0 +1,45 @@
+<h2 mat-dialog-title>
+    Add Transaction Rule
+</h2>
+
+<mat-dialog-content>
+    <mat-form-field appearance="outline">
+        <mat-label>Match Type</mat-label>
+        <mat-select [(ngModel)]="rule.matchType">
+            <mat-option value="Contains">
+                Contains
+            </mat-option>
+            <mat-option value="Exact">
+                Exact
+            </mat-option>
+            <mat-option value="StartsWith">
+                Starts With
+            </mat-option>
+        </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+        <mat-label>Merchant Name</mat-label>
+        <input matInput [(ngModel)]="rule.matchValue">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+        <mat-label>
+            Category
+        </mat-label>
+        <mat-select [(ngModel)]="rule.categoryId">
+            <mat-option *ngFor="let category of categories" [value]="category.categoryId">
+                {{ category.categoryName }}
+            </mat-option>
+        </mat-select>
+    </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button mat-button (click)="cancel()">
+        Cancel
+    </button>
+    <button mat-raised-button color="primary" (click)="save()">
+        Save
+    </button>
+</mat-dialog-actions>

@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using budgetWebApp.Server.Models;
 using budgetWebApp.Server.Models.DTOs;
 
 namespace budgetWebApp.Server.Mapper
@@ -7,7 +8,7 @@ namespace budgetWebApp.Server.Mapper
     {
         public TransactionRuleMapper()
         {
-            CreateMap<TransactionRuleMapper, TransactionRuleMapperDti>().ReverseMap();
+            CreateMap<TransactionRule, TransactionRuleDto>().ReverseMap();
         }
     }
 }

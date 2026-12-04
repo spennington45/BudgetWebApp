@@ -52,6 +52,7 @@ builder.Services.AddAutoMapper(cfg =>
     cfg.AddProfile<UserMapper>();
     cfg.AddProfile<RecurringExpenseMapper>();
     cfg.AddProfile<PlaidMapper>();
+    cfg.AddProfile<TransactionRuleMapper>();
 });
 builder.Services.AddAuthentication(options =>
 {
